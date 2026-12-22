@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Weight Scale & Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      margin: 0;
+    }
+    .ad-box {
+      width: 100%;
+      max-width: 400px;
+      min-height: 60px;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 12px;
+      margin: 15px 0;
+      border-radius: 8px;
+    }
+    .scale-card {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      box-sizing: border-box;
+      border-top: 6px solid #0284c7;
+    }
+    h2 { margin-top: 0; color: #0f172a; text-align: center; }
+    .digital-screen {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: 'Courier New', monospace;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 20px;
+      border: 3px solid #334155;
+    }
+    .digital-screen .big-num {
+      font-size: 36px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    .digital-screen .sub-num {
+      font-size: 15px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+    label { display: block; margin-bottom: 6px; font-weight: bold; color: #334155; font-size: 14px; }
+    .row { display: flex; gap: 10px; margin-bottom: 15px; }
+    input, select {
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    input { width: 65%; }
+    select { width: 35%; background: white; }
+    .full-input { width: 100%; margin-bottom: 15px; }
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: #0284c7;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { background-color: #0369a1; }
+    .status-box {
+      margin-top: 15px;
+      padding: 12px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      text-align: center;
+      color: #0369a1;
+      font-weight: bold;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP AD SLOT: Replace this text with your ad banner code -->
+  <div class="ad-box">Top Ad Banner Space</div>
+
+  <div class="scale-card">
+    <h2>Digital Weighing Scale</h2>
+
+    <!-- Digital LED Display -->
+    <div class="digital-screen">
+      <div class="big-num" id="mainDisplay">0.0 kg</div>
+      <div class="sub-num" id="convertedDisplay">0.0 lbs</div>
+    </div>
+
+    <label>Enter Your Weight:</label>
+    <div class="row">
+      <input type="number" id="weightInput" placeholder="e.g. 70" oninput="updateScale()">
+      <select id="unitSelect" onchange="updateScale()">
+        <option value="kg">kg</option>
+        <option value="lbs">lbs</option>
+      </select>
+    </div>
+
+    <label>Optional: Height in cm (to check healthy range):</label>
+    <input type="number" id="heightInput" class="full-input" placeholder="e.g. 175">
+
+    <button onclick="checkStatus()">Check Weight Status</button>
+
+    <div class="status-box" id="statusBox"></div>
+  </div>
+
+  <!-- BOTTOM AD SLOT: Replace this text with your second ad banner code -->
+  <div class="ad-box">Bottom Ad Banner Space</div>
+
+  <script>
+    function updateScale() {
+      const val = parseFloat(document.getElementById('weightInput').value);
+      const unit = document.getElementById('unitSelect').value;
+
+      if (!val || val <= 0) {
+        document.getElementById('mainDisplay').innerText = "0.0 " + unit;
+        document.getElementById('convertedDisplay').innerText = unit === "kg" ? "0.0 lbs" : "0.0 kg";
+        return;
+      }
+
+      if (unit === "kg") {
+        const lbs = (val * 2.20462).toFixed(1);
+        document.getElementById('mainDisplay').innerText = val.toFixed(1) + " kg";
+        document.getElementById('convertedDisplay').innerText = lbs + " lbs";
+      } else {
+        const kg = (val / 2.20462).toFixed(1);
+        document.getElementById('mainDisplay').innerText = val.toFixed(1) + " lbs";
+        document.getElementById('convertedDisplay').innerText = kg + " kg";
+      }
+    }
+
+    function checkStatus() {
+      const val = parseFloat(document.getElementById('weightInput').value);
+      const unit = document.getElementById('unitSelect').value;
+      const heightCm = parseFloat(document.getElementById('heightInput').value);
+      const statusBox = document.getElementById('statusBox');
+
+      if (!val || val <= 0) {
+        alert("Please step on the scale by entering your weight!");
+        return;
+      }
+
+      const weightKg = unit === "kg" ? val : val / 2.20462;
+
+      if (!heightCm || heightCm <= 0) {
+        statusBox.innerText = `Recorded Weight: ${weightKg.toFixed(1)} kg (${(weightKg * 2.20462).toFixed(1)} lbs). Enter height above to see your healthy range!`;
+        statusBox.style.display = "block";
+        return;
+      }
+
+      const heightM = heightCm / 100;
+      const bmi = (weightKg / (heightM * heightM)).toFixed(1);
+      const minHealthy = (18.5 * heightM * heightM).toFixed(1);
+      const maxHealthy = (24.9 * heightM * heightM).toFixed(1);
+
+      statusBox.innerText = `BMI: ${bmi} | Healthy range for ${heightCm} cm is ${minHealthy} kg – ${maxHealthy} kg`;
+      statusBox.style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
